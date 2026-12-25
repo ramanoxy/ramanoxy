@@ -1,0 +1,45 @@
+{
+  "username": "ramanoxy",
+  "name": "Alif",
+  "role": "Web & AI Engineer",
+  "tagline": "Building crisp web apps & practical AI systems.",
+  "status": "OPEN TO COLLABORATION",
+  "pills": [
+    "Web Engineering",
+    "AI Engineering"
+  ],
+  "location": "Indonesia",
+  "heroUrl": "https://github.com/ramanoxy",
+  "socials": [
+    {
+      "key": "github",
+      "label": "GitHub",
+      "handle": "@ramanoxy",
+      "url": "https://github.com/ramanoxy"
+    },
+    {
+      "key": "linkedin",
+      "label": "LinkedIn",
+      "handle": "in/ramanoxy",
+      "url": "https://linkedin.com/in/ramanoxy"
+    },
+    {
+      "key": "website",
+      "label": "Website",
+      "handle": "ramanoxy.dev",
+      "url": "https://ramanoxy.dev"
+    },
+    {
+      "key": "instagram",
+      "label": "Instagram",
+      "handle": "@ramanoxy",
+      "url": "https://instagram.com/ramanoxy"
+    },
+    {
+      "key": "email",
+      "label": "Email",
+      "handle": "alif@ramanoxy.dev",
+      "url": "mailto:alif@ramanoxy.dev"
+    }
+  ]
+}
