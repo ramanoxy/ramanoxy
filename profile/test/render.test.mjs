@@ -29,17 +29,17 @@ test('THEMES defines exact monochrome light and dark palettes', () => {
   assert.deepEqual(THEMES.light.heat, ['#E5E3DC', '#B8B6AE', '#6E6D68', '#111111']);
 
   assert.equal(THEMES.dark.name, 'dark');
-  assert.equal(THEMES.dark.surface, '#0F0F0F');
-  assert.equal(THEMES.dark.tile, '#171717');
-  assert.equal(THEMES.dark.ink, '#F5F4F0');
-  assert.equal(THEMES.dark.secondary, '#B5B4AE');
-  assert.equal(THEMES.dark.muted, '#7A7974');
-  assert.equal(THEMES.dark.frame, '#2E2E2C');
-  assert.equal(THEMES.dark.divider, '#2A2A28');
-  assert.equal(THEMES.dark.track, '#262624');
-  assert.equal(THEMES.dark.badgeBg, '#F5F4F0');
-  assert.equal(THEMES.dark.badgeFg, '#0F0F0F');
-  assert.deepEqual(THEMES.dark.heat, ['#262624', '#595854', '#A3A29C', '#F5F4F0']);
+  assert.equal(THEMES.dark.surface, '#000000');
+  assert.equal(THEMES.dark.tile, '#0A0A0A');
+  assert.equal(THEMES.dark.ink, '#FFFFFF');
+  assert.equal(THEMES.dark.secondary, '#B8B8B8');
+  assert.equal(THEMES.dark.muted, '#7A7A7A');
+  assert.equal(THEMES.dark.frame, '#262626');
+  assert.equal(THEMES.dark.divider, '#1F1F1F');
+  assert.equal(THEMES.dark.track, '#181818');
+  assert.equal(THEMES.dark.badgeBg, '#FFFFFF');
+  assert.equal(THEMES.dark.badgeFg, '#000000');
+  assert.deepEqual(THEMES.dark.heat, ['#161616', '#4A4A4A', '#9A9A9A', '#FFFFFF']);
 
   assert.ok(FONT_STACKS.display.includes('Space Grotesk'));
   assert.ok(FONT_STACKS.body.includes('Inter'));

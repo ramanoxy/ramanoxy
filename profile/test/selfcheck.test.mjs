@@ -85,7 +85,7 @@ test('renderReadme places every tile, includes monochrome views badge, omits tar
   );
   assert.ok(
     output.includes(
-      `komarev.com/ghpvc/?username=${profile.username}&amp;label=PROFILE%20VIEWS&amp;color=F5F4F0&amp;labelColor=0F0F0F&amp;style=flat-square`,
+      `komarev.com/ghpvc/?username=${profile.username}&amp;label=PROFILE%20VIEWS&amp;color=FFFFFF&amp;labelColor=000000&amp;style=flat-square`,
     ),
     'missing dark monochrome views badge with escaped &amp;',
   );

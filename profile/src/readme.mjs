@@ -53,7 +53,7 @@ function renderViewsBadge(username) {
     `https://komarev.com/ghpvc/?username=${encodedUser}&label=PROFILE%20VIEWS&color=111111&labelColor=F7F6F2&style=flat-square`,
   );
   const darkUrl = escAttr(
-    `https://komarev.com/ghpvc/?username=${encodedUser}&label=PROFILE%20VIEWS&color=F5F4F0&labelColor=0F0F0F&style=flat-square`,
+    `https://komarev.com/ghpvc/?username=${encodedUser}&label=PROFILE%20VIEWS&color=FFFFFF&labelColor=000000&style=flat-square`,
   );
 
   return (
