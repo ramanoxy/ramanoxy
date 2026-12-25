@@ -1,6 +1,13 @@
 name: Update Profile README
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "profile/data/profile.json"
+      - "profile/templates/README.md"
+      - "profile/src/**"
   schedule:
     - cron: "0 0 * * *"
   workflow_dispatch:
