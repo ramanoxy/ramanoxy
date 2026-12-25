@@ -90,6 +90,7 @@ test('allTiles registers hero, stats, activity, languages, and one tile per conf
     'stats',
     'activity',
     'languages',
+    'breakdown',
     'social-linkedin',
     'social-instagram',
     'social-tiktok',
@@ -111,6 +112,8 @@ test('allTiles registers hero, stats, activity, languages, and one tile per conf
   assert.equal(byKey.activity.widthAttr, '50%');
   assert.equal(byKey.languages.group, 'main');
   assert.equal(byKey.languages.widthAttr, '100%');
+  assert.equal(byKey.breakdown.group, 'main');
+  assert.equal(byKey.breakdown.widthAttr, '100%');
 
   for (const social of FIXTURE_PROFILE.socials) {
     const tile = byKey[`social-${social.key}`];
@@ -224,7 +227,7 @@ test('stats and activity cards render gracefully with zero contributions', async
   };
 
   const tiles = allTiles({ profile: FIXTURE_PROFILE, stats: zeroStats });
-  for (const key of ['stats', 'activity', 'languages']) {
+  for (const key of ['stats', 'activity', 'languages', 'breakdown']) {
     const tile = tiles.find((t) => t.key === key);
     for (const theme of [THEMES.light, THEMES.dark]) {
       const svg = await svgCard({ ...tile.draw(theme), theme });

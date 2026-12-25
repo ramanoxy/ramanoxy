@@ -12,6 +12,7 @@ export const THEMES = Object.freeze({
     badgeBg: '#111111',
     badgeFg: '#F7F6F2',
     heat: Object.freeze(['#E5E3DC', '#B8B6AE', '#6E6D68', '#111111']),
+    heat5: Object.freeze(['#EAE8E1', '#C8C6BE', '#929089', '#52514C', '#111111']),
   }),
   dark: Object.freeze({
     name: 'dark',
@@ -26,6 +27,7 @@ export const THEMES = Object.freeze({
     badgeBg: '#F5F4F0',
     badgeFg: '#0F0F0F',
     heat: Object.freeze(['#262624', '#595854', '#A3A29C', '#F5F4F0']),
+    heat5: Object.freeze(['#1D1D1B', '#3E3D39', '#6D6C66', '#ADACA6', '#F5F4F0']),
   }),
 });
 

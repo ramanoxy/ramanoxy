@@ -2,6 +2,7 @@ import { heroTile } from './hero.mjs';
 import { statsTile } from './stats.mjs';
 import { activityTile } from './activity.mjs';
 import { languagesTile } from './languages.mjs';
+import { breakdownTile } from './breakdown.mjs';
 import { socialTiles } from './socials.mjs';
 
 /**
@@ -14,6 +15,7 @@ export function allTiles(ctx) {
     statsTile(ctx),
     activityTile(ctx),
     languagesTile(ctx),
+    breakdownTile(ctx),
     ...socialTiles(ctx),
   ];
 }

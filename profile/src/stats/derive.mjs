@@ -1,4 +1,5 @@
 const MONTH_LABELS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+const MONTH_SHORT_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MAX_HEATMAP_WEEKS = 52;
 const MAX_LANGUAGES = 6;
@@ -239,6 +240,85 @@ function deriveHeatmapWeeks(weeks) {
   });
 }
 
+function deriveHeatmapWeeks5(weeks) {
+  const recentWeeks = weeks.slice(-MAX_HEATMAP_WEEKS);
+  const positiveCounts = [];
+
+  for (const week of recentWeeks) {
+    for (const day of week?.contributionDays ?? []) {
+      const count = nonNegInt(day?.contributionCount);
+      if (count > 0) {
+        positiveCounts.push(count);
+      }
+    }
+  }
+
+  positiveCounts.sort((a, b) => a - b);
+  const q = (p) =>
+    positiveCounts.length > 0
+      ? positiveCounts[Math.floor((positiveCounts.length - 1) * p)]
+      : 0;
+  const p25 = q(0.25);
+  const p50 = q(0.5);
+  const p75 = q(0.75);
+
+  return recentWeeks.map((week) => {
+    const row = [0, 0, 0, 0, 0, 0, 0];
+    for (const day of week?.contributionDays ?? []) {
+      const count = nonNegInt(day?.contributionCount);
+      const weekday = resolveWeekday(day);
+      if (count <= 0) {
+        row[weekday] = 0;
+      } else if (count <= p25) {
+        row[weekday] = 1;
+      } else if (count <= p50) {
+        row[weekday] = 2;
+      } else if (count <= p75) {
+        row[weekday] = 3;
+      } else {
+        row[weekday] = 4;
+      }
+    }
+    return row;
+  });
+}
+
+function deriveHeatmapMonths(weeks) {
+  const recentWeeks = weeks.slice(-MAX_HEATMAP_WEEKS);
+  const padOffset = Math.max(0, MAX_HEATMAP_WEEKS - recentWeeks.length);
+  const labels = [];
+  let prevMonth = -1;
+  let lastCol = -4;
+
+  for (let i = 0; i < recentWeeks.length; i += 1) {
+    const days = recentWeeks[i]?.contributionDays ?? [];
+    const firstDate = days.find((d) => typeof d?.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d.date))?.date;
+    if (!firstDate) continue;
+    const monthIdx = Number.parseInt(firstDate.slice(5, 7), 10) - 1;
+    if (monthIdx < 0 || monthIdx > 11) continue;
+    const col = padOffset + i;
+    if (monthIdx !== prevMonth) {
+      if (col - lastCol >= 3) {
+        labels.push({ label: MONTH_SHORT_LABELS[monthIdx], col });
+        lastCol = col;
+      }
+      prevMonth = monthIdx;
+    }
+  }
+
+  return labels;
+}
+
+function deriveYearlyTotals(snapshot) {
+  const raw = Array.isArray(snapshot?.contributions?.yearlyTotals)
+    ? snapshot.contributions.yearlyTotals
+    : [];
+  return raw
+    .map((entry) => ({ year: Number(entry?.year), total: nonNegInt(entry?.total) }))
+    .filter((entry) => Number.isFinite(entry.year) && entry.year > 1970)
+    .sort((a, b) => a.year - b.year);
+}
+
 function deriveLanguages(rawLanguages) {
   if (!rawLanguages || typeof rawLanguages !== 'object') {
     return [];
@@ -355,6 +435,9 @@ export function derive(snapshot) {
     activePct,
     personality,
     heatmapWeeks: deriveHeatmapWeeks(weeks),
+    heatmapWeeks5: deriveHeatmapWeeks5(weeks),
+    heatmapMonths: deriveHeatmapMonths(weeks),
+    yearlyTotals: deriveYearlyTotals(snapshot),
     weekdayTotals,
     languages: deriveLanguages(snapshot?.languages),
   };
