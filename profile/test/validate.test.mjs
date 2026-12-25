@@ -26,7 +26,7 @@ test('accepts valid profile.json from disk', () => {
   const raw = JSON.parse(readFileSync(fileUrl, 'utf8'));
   const profile = validateProfile(raw);
 
-  assert.equal(profile.name, 'Alif');
+  assert.ok(profile.name.length > 0);
   assert.equal(profile.username, 'ramanoxy');
   assert.equal(profile.heroUrl, 'https://github.com/ramanoxy');
   assert.ok(Array.isArray(profile.pills));

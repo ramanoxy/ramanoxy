@@ -1,8 +1,8 @@
 import { esc } from '../render/svg.mjs';
 
-const W = 176;
-const H = 82;
-const MAX_HANDLE_LEN = 22;
+const W = 293;
+const H = 92;
+const MAX_HANDLE_LEN = 24;
 
 function truncateHandle(str, maxLen = MAX_HANDLE_LEN) {
   const s = String(str);
@@ -33,6 +33,13 @@ function renderSocialIcon(key, ink) {
         `<circle cx="12" cy="12" r="4" fill="none" stroke="${ink}" stroke-width="1.8"/>`,
         `<circle cx="17.2" cy="6.8" r="1.1" fill="${ink}"/>`,
       ].join('');
+    case 'tiktok':
+      return `<path d="M15.6 3h-2.5v11.1a2.6 2.6 0 1 1-2-2.5V9.1a5.1 5.1 0 1 0 4.5 5.1V8.6a6.4 6.4 0 0 0 3.9 1.3V7.4a3.9 3.9 0 0 1-3.9-4.4Z" fill="${ink}"/>`;
+    case 'threads':
+      return [
+        `<path d="M19.2 10.6c-.2-4.2-2.9-6.8-7.1-6.8-4.5 0-7.6 3.3-7.6 8.2s3.1 8.2 7.7 8.2c2.9 0 5.1-1.1 6.4-3" fill="none" stroke="${ink}" stroke-width="1.8" stroke-linecap="round"/>`,
+        `<path d="M15.8 11.4c-.2-2.2-1.6-3.4-3.7-3.4-1.8 0-3.1.9-3.5 2.2m7.2 1.2c.1 2.7-1.4 4.3-3.8 4.3-1.6 0-2.7-.9-2.7-2.2 0-1.4 1.2-2.3 3.2-2.3 1.4 0 2.5.3 3.3.9 1.6.9 2.4 2.2 2.4 3.8" fill="none" stroke="${ink}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`,
+      ].join('');
     case 'x':
       return `<path d="M4.5 4h3.2l4.1 5.6L16.5 4H19l-5.7 6.8L19.5 20h-3.2l-4.4-6-5 6H4.5l6-7.2L4.5 4Z" fill="${ink}"/>`;
     case 'email':
@@ -55,20 +62,33 @@ function renderSocialIcon(key, ink) {
 }
 
 /**
- * Builds one TileDef per configured social link (176x82 each).
+ * Computes a clean responsive bento width attribute for social tiles:
+ * - 1..4 socials: single row (100%, 50%, 33%, 25%)
+ * - 5..6 socials: 3-column bento grid (33% each -> 2 crisp rows of 3)
+ * - 7+ socials: equal floor(100 / n)%
+ * @param {number} count
+ */
+function computeSocialWidthAttr(count) {
+  if (count === 5 || count === 6) return '33%';
+  return `${Math.floor(100 / count)}%`;
+}
+
+/**
+ * Builds one TileDef per configured social link (293x92 each).
  * @param {{ profile: any }} ctx
  */
 export function socialTiles({ profile }) {
   const socials = Array.isArray(profile?.socials) ? profile.socials : [];
   if (socials.length === 0) return [];
 
-  const widthAttr = `${Math.floor(100 / socials.length)}%`;
+  const widthAttr = computeSocialWidthAttr(socials.length);
 
-  return socials.map((social) => {
+  return socials.map((social, idx) => {
     const key = String(social?.key ?? 'link');
     const label = String(social?.label ?? key);
     const handle = String(social?.handle ?? '');
     const url = String(social?.url ?? '#');
+    const delay = (0.06 + idx * 0.05).toFixed(2);
 
     return {
       key: `social-${key}`,
@@ -82,14 +102,17 @@ export function socialTiles({ profile }) {
         const iconMarkup = renderSocialIcon(key, theme.ink);
         const body = [
           // Subtle halftone corner accent
-          `<rect x="136" y="1.5" width="38.5" height="28" rx="6" fill="url(#halftone)"/>`,
-          // Icon (scaled to 18x18 at 16,14)
-          `<g transform="translate(15 13) scale(0.75)">${iconMarkup}</g>`,
+          `<rect x="234" y="7.5" width="51.5" height="32" rx="8" fill="url(#halftone)"/>`,
+          `<g class="anim-fade" style="animation-delay:${delay}s">`,
+          // Icon badge box on left
+          `<rect x="20" y="24" width="44" height="44" rx="8" fill="${theme.tile}" stroke="${theme.divider}" stroke-width="1"/>`,
+          `<g transform="translate(30 34) scale(1)">${iconMarkup}</g>`,
           // Editorial corner arrow
-          `<text x="160" y="25" text-anchor="end" class="f-mono" font-size="12" font-weight="700" fill="${theme.muted}">↗</text>`,
-          // Label & handle
-          `<text x="16" y="52" class="f-display" font-size="14" font-weight="700" fill="${theme.ink}">${esc(label)}</text>`,
-          `<text x="16" y="69" class="f-mono" font-size="10" font-weight="500" fill="${theme.muted}">${esc(truncateHandle(handle))}</text>`,
+          `<text x="272" y="32" text-anchor="end" class="f-mono" font-size="13" font-weight="700" fill="${theme.muted}">↗</text>`,
+          // Platform label & handle
+          `<text x="78" y="43" class="f-display" font-size="16" font-weight="700" fill="${theme.ink}">${esc(label)}</text>`,
+          `<text x="78" y="61" class="f-mono" font-size="10.5" font-weight="500" fill="${theme.muted}">${esc(truncateHandle(handle))}</text>`,
+          `</g>`,
         ].join('');
 
         return {

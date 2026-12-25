@@ -9,7 +9,6 @@ import path from 'node:path';
 import { renderReadme } from '../src/readme.mjs';
 import { validateProfile } from '../src/stats/validate.mjs';
 import { derive } from '../src/stats/derive.mjs';
-import { loadHeroArt } from '../src/render/fonts.mjs';
 import { SIZE_BUDGET } from '../src/render/svg.mjs';
 import { allTiles } from '../src/cards/index.mjs';
 
@@ -150,8 +149,7 @@ test('generated dist/cards SVGs exist in light/dark pairs, are valid XML, have n
   );
   const snapshot = JSON.parse(readFileSync(path.join(DATA_DIR, 'stats.json'), 'utf8'));
   const stats = derive(snapshot);
-  const heroArt = await loadHeroArt();
-  const tiles = allTiles({ profile, stats, heroArt });
+  const tiles = allTiles({ profile, stats });
 
   assert.ok(existsSync(ROOT_README_PATH), 'root README.md must exist');
   const readme = readFileSync(ROOT_README_PATH, 'utf8');

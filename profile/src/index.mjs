@@ -6,7 +6,7 @@ import { validateProfile } from './stats/validate.mjs';
 import { collect } from './github/collect.mjs';
 import { derive } from './stats/derive.mjs';
 import { THEMES } from './render/theme.mjs';
-import { loadFonts, loadHeroArt } from './render/fonts.mjs';
+import { loadFonts } from './render/fonts.mjs';
 import { svgCard } from './render/svg.mjs';
 import { allTiles } from './cards/index.mjs';
 import { renderReadme } from './readme.mjs';
@@ -93,8 +93,8 @@ export async function main(argv = process.argv.slice(2)) {
   const snapshot = await loadSnapshot(profile, { offline });
   const stats = derive(snapshot);
 
-  const [, heroArt] = await Promise.all([loadFonts(), loadHeroArt()]);
-  const tiles = allTiles({ profile, stats, heroArt });
+  await loadFonts();
+  const tiles = allTiles({ profile, stats });
 
   const selectedTiles = only ? tiles.filter((tile) => tile.key.startsWith(only)) : tiles;
 

@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { statSync } from 'node:fs';
 import { THEMES, FONT_STACKS, monoPatterns } from '../src/render/theme.mjs';
-import { loadFonts, loadHeroArt } from '../src/render/fonts.mjs';
+import { loadFonts } from '../src/render/fonts.mjs';
 import { esc, svgCard, SIZE_BUDGET } from '../src/render/svg.mjs';
 
 test('esc escapes XML special characters', () => {
@@ -73,7 +72,9 @@ test('svgCard produces well-formed SVG with embedded fonts, monoPatterns, and ti
   assert.ok(svg.includes('<title>Alif — Web &amp; AI Engineer</title>'));
   assert.ok(svg.includes('@font-face'));
   assert.ok(svg.includes('id="halftone"'));
-  assert.ok(svg.includes('rx="8"'));
+  assert.ok(svg.includes('rx="10"'));
+  assert.ok(svg.includes('@keyframes fadeUp'));
+  assert.ok(!svg.includes('text{fill:'), 'CSS must not set text{fill:...} or it overrides per-element fill attributes');
   assert.ok(svg.includes('<text x="24" y="48">Hello</text>'));
   assert.ok(svg.trimEnd().endsWith('</svg>'));
   assert.ok(Buffer.byteLength(svg, 'utf8') <= SIZE_BUDGET);
@@ -101,21 +102,4 @@ test('svgCard throws when output exceeds SIZE_BUDGET', async () => {
   );
 });
 
-test('loadHeroArt returns valid base64 PNG data URIs under 70 KB each', async () => {
-  const lightPath = new URL('../assets/hero-art-light.png', import.meta.url);
-  const darkPath = new URL('../assets/hero-art-dark.png', import.meta.url);
 
-  const lightBytes = statSync(lightPath).size;
-  const darkBytes = statSync(darkPath).size;
-  assert.ok(lightBytes > 0 && lightBytes < 45 * 1024, `hero-art-light.png is ${lightBytes} bytes (must be < 46080)`);
-  assert.ok(darkBytes > 0 && darkBytes < 45 * 1024, `hero-art-dark.png is ${darkBytes} bytes (must be < 46080)`);
-
-  const art = await loadHeroArt();
-  assert.ok(art.light.startsWith('data:image/png;base64,'));
-  assert.ok(art.dark.startsWith('data:image/png;base64,'));
-  assert.ok(Buffer.byteLength(art.light, 'utf8') < 70 * 1024);
-  assert.ok(Buffer.byteLength(art.dark, 'utf8') < 70 * 1024);
-
-  // Cached reference check
-  assert.equal(await loadHeroArt(), art);
-});

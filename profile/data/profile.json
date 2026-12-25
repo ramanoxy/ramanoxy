@@ -1,16 +1,41 @@
 {
   "username": "ramanoxy",
-  "name": "Alif",
+  "name": "Alif.",
   "role": "Web & AI Engineer",
   "tagline": "Building crisp web apps & practical AI systems.",
   "status": "OPEN TO COLLABORATION",
-  "pills": [
-    "Web Engineering",
-    "AI Engineering"
-  ],
+  "pills": ["Web Engineering", "AI Engineering"],
   "location": "Indonesia",
   "heroUrl": "https://github.com/ramanoxy",
   "socials": [
+    {
+      "key": "linkedin",
+      "label": "LinkedIn",
+      "handle": "in/ramanoxy",
+      "url": "https://linkedin.com/in/ramanoxy",
+      "enabled": true
+    },
+    {
+      "key": "instagram",
+      "label": "Instagram",
+      "handle": "@ramanoxy",
+      "url": "https://instagram.com/ramanoxy",
+      "enabled": true
+    },
+    {
+      "key": "tiktok",
+      "label": "TikTok",
+      "handle": "@ramanoxy",
+      "url": "https://tiktok.com/@ramanoxy",
+      "enabled": true
+    },
+    {
+      "key": "threads",
+      "label": "Threads",
+      "handle": "@ramanoxy",
+      "url": "https://threads.net/@ramanoxy",
+      "enabled": true
+    },
     {
       "key": "github",
       "label": "GitHub",
@@ -19,32 +44,11 @@
       "enabled": true
     },
     {
-      "key": "linkedin",
-      "label": "LinkedIn",
-      "handle": "in/ramanoxy",
-      "url": "https://linkedin.com/in/ramanoxy",
-      "enabled": false
-    },
-    {
-      "key": "website",
-      "label": "Website",
-      "handle": "ramanoxy.dev",
-      "url": "https://ramanoxy.dev",
-      "enabled": false
-    },
-    {
-      "key": "instagram",
-      "label": "Instagram",
-      "handle": "@ramanoxy",
-      "url": "https://instagram.com/ramanoxy",
-      "enabled": false
-    },
-    {
-      "key": "email",
-      "label": "Email",
-      "handle": "alif@ramanoxy.dev",
-      "url": "mailto:alif@ramanoxy.dev",
-      "enabled": false
+      "key": "discord",
+      "label": "Discord",
+      "handle": "ramanoxy",
+      "url": "https://discord.com/users/ramanoxy",
+      "enabled": true
     }
   ]
 }

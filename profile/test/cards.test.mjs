@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THEMES } from '../src/render/theme.mjs';
-import { loadHeroArt } from '../src/render/fonts.mjs';
 import { svgCard, SIZE_BUDGET } from '../src/render/svg.mjs';
 import { allTiles } from '../src/cards/index.mjs';
 
@@ -15,11 +14,12 @@ const FIXTURE_PROFILE = {
   location: 'Indonesia',
   heroUrl: 'https://github.com/ramanoxy',
   socials: [
-    { key: 'github', label: 'GitHub', handle: '@ramanoxy', url: 'https://github.com/ramanoxy' },
     { key: 'linkedin', label: 'LinkedIn', handle: 'in/ramanoxy', url: 'https://linkedin.com/in/ramanoxy' },
-    { key: 'website', label: 'Website', handle: 'ramanoxy.dev', url: 'https://ramanoxy.dev' },
     { key: 'instagram', label: 'Instagram', handle: '@ramanoxy', url: 'https://instagram.com/ramanoxy' },
-    { key: 'email', label: 'Email', handle: 'alif@ramanoxy.dev', url: 'mailto:alif@ramanoxy.dev' },
+    { key: 'tiktok', label: 'TikTok', handle: '@ramanoxy', url: 'https://tiktok.com/@ramanoxy' },
+    { key: 'threads', label: 'Threads', handle: '@ramanoxy', url: 'https://threads.net/@ramanoxy' },
+    { key: 'github', label: 'GitHub', handle: '@ramanoxy', url: 'https://github.com/ramanoxy' },
+    { key: 'discord', label: 'Discord', handle: 'ramanoxy', url: 'https://discord.com/users/ramanoxy' },
   ],
 };
 
@@ -81,9 +81,8 @@ const FIXTURE_STATS = {
   ],
 };
 
-test('allTiles registers hero, stats, activity, languages, and one tile per configured social', async () => {
-  const heroArt = await loadHeroArt();
-  const tiles = allTiles({ profile: FIXTURE_PROFILE, stats: FIXTURE_STATS, heroArt });
+test('allTiles registers hero, stats, activity, languages, and one tile per configured social', () => {
+  const tiles = allTiles({ profile: FIXTURE_PROFILE, stats: FIXTURE_STATS });
 
   const keys = tiles.map((t) => t.key);
   assert.deepEqual(keys, [
@@ -91,11 +90,12 @@ test('allTiles registers hero, stats, activity, languages, and one tile per conf
     'stats',
     'activity',
     'languages',
-    'social-github',
     'social-linkedin',
-    'social-website',
     'social-instagram',
-    'social-email',
+    'social-tiktok',
+    'social-threads',
+    'social-github',
+    'social-discord',
   ]);
 
   const byKey = Object.fromEntries(tiles.map((t) => [t.key, t]));
@@ -117,13 +117,12 @@ test('allTiles registers hero, stats, activity, languages, and one tile per conf
     assert.equal(tile.group, 'socials');
     assert.equal(tile.href, social.url);
     assert.ok(tile.alt.length > 0);
-    assert.equal(tile.widthAttr, '20%');
+    assert.equal(tile.widthAttr, '33%');
   }
 });
 
 test('every tile renders valid light and dark SVGs under SIZE_BUDGET', async () => {
-  const heroArt = await loadHeroArt();
-  const tiles = allTiles({ profile: FIXTURE_PROFILE, stats: FIXTURE_STATS, heroArt });
+  const tiles = allTiles({ profile: FIXTURE_PROFILE, stats: FIXTURE_STATS });
 
   for (const tile of tiles) {
     for (const theme of [THEMES.light, THEMES.dark]) {
@@ -144,8 +143,12 @@ test('every tile renders valid light and dark SVGs under SIZE_BUDGET', async () 
 
       if (tile.key === 'hero') {
         assert.ok(
-          svg.includes('data:image/png;base64,'),
-          `hero (${theme.name}) must embed base64 PNG artwork`,
+          !svg.includes('data:image/png;base64,'),
+          `hero (${theme.name}) must not embed anime PNG artwork`,
+        );
+        assert.ok(
+          svg.includes('WEB × AI'),
+          `hero (${theme.name}) must render minimalist geometric emblem`,
         );
         assert.ok(
           svg.includes('Web &amp; AI Engineer'),
@@ -161,9 +164,8 @@ test('every tile renders valid light and dark SVGs under SIZE_BUDGET', async () 
 });
 
 test('languages card renders gracefully when languages array is empty', async () => {
-  const heroArt = await loadHeroArt();
   const emptyStats = { ...FIXTURE_STATS, languages: [] };
-  const tiles = allTiles({ profile: FIXTURE_PROFILE, stats: emptyStats, heroArt });
+  const tiles = allTiles({ profile: FIXTURE_PROFILE, stats: emptyStats });
   const langTile = tiles.find((t) => t.key === 'languages');
 
   for (const theme of [THEMES.light, THEMES.dark]) {
@@ -176,31 +178,28 @@ test('languages card renders gracefully when languages array is empty', async ()
   }
 });
 
-test('socials tiles compute valid equal width percentages for 1, 4, and 5 socials', async () => {
-  const heroArt = await loadHeroArt();
-
-  for (const [count, expectedWidth] of [
-    [1, '100%'],
-    [4, '25%'],
-    [5, '20%'],
+test('socials tiles compute valid bento width percentages for 1, 4, and 6 socials', () => {
+  for (const [count, expectedWidth, colsPerRow] of [
+    [1, '100%', 1],
+    [4, '25%', 4],
+    [6, '33%', 3],
   ]) {
     const profile = {
       ...FIXTURE_PROFILE,
       socials: FIXTURE_PROFILE.socials.slice(0, count),
     };
-    const tiles = allTiles({ profile, stats: FIXTURE_STATS, heroArt });
+    const tiles = allTiles({ profile, stats: FIXTURE_STATS });
     const socialTiles = tiles.filter((t) => t.group === 'socials');
 
     assert.equal(socialTiles.length, count);
     for (const tile of socialTiles) {
       assert.equal(tile.widthAttr, expectedWidth);
-      assert.ok(count * Number.parseInt(tile.widthAttr, 10) <= 100);
+      assert.ok(colsPerRow * Number.parseInt(tile.widthAttr, 10) <= 100);
     }
   }
 });
 
 test('stats and activity cards render gracefully with zero contributions', async () => {
-  const heroArt = await loadHeroArt();
   const zeroStats = {
     sinceYear: 2026,
     allTimeContributions: 0,
@@ -224,7 +223,7 @@ test('stats and activity cards render gracefully with zero contributions', async
     languages: [],
   };
 
-  const tiles = allTiles({ profile: FIXTURE_PROFILE, stats: zeroStats, heroArt });
+  const tiles = allTiles({ profile: FIXTURE_PROFILE, stats: zeroStats });
   for (const key of ['stats', 'activity', 'languages']) {
     const tile = tiles.find((t) => t.key === key);
     for (const theme of [THEMES.light, THEMES.dark]) {

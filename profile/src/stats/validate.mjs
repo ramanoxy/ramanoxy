@@ -6,7 +6,7 @@ const ALLOWED_URL_PROTOCOLS = new Set(['https:', 'http:', 'mailto:']);
  * @type {ReadonlySet<string>}
  */
 export const SUPPORTED_SOCIALS = Object.freeze(
-  new Set(['github', 'linkedin', 'website', 'instagram', 'x', 'email', 'discord']),
+  new Set(['github', 'linkedin', 'website', 'instagram', 'tiktok', 'threads', 'x', 'email', 'discord']),
 );
 
 /**

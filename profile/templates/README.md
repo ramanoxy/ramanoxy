@@ -1,15 +1,5 @@
-<div align="center">
-<!-- tiles: hero -->
-</div>
+<div align="center"><!-- tiles: hero --></div>
 
-<p align="center">
-<!-- views -->
-</p>
+<p align="center"><!-- views --></p>
 
-<div align="center">
-<!-- tiles: main -->
-</div>
-
-<div align="center">
-<!-- tiles: socials -->
-</div>
+<div align="center"><!-- tiles: main --><!-- tiles: socials --></div>

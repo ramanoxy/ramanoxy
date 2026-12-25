@@ -5,8 +5,8 @@ import { languagesTile } from './languages.mjs';
 import { socialTiles } from './socials.mjs';
 
 /**
- * Returns all ordered card TileDefs for the GitHub profile README.
- * @param {{ profile: any, stats: any, heroArt: { light: string, dark: string } }} ctx
+ * Registers all profile SVG tiles in canonical order.
+ * @param {{ profile: any, stats: any }} ctx
  */
 export function allTiles(ctx) {
   return [
