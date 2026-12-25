@@ -16,7 +16,7 @@ function formatNum(value) {
  */
 export function statsTile({ profile, stats }) {
   const username = String(profile?.username ?? '');
-  const href = `https://github.com/${username}`;
+  const href = `https://github.com/${encodeURIComponent(username)}`;
   const months = Array.isArray(stats?.monthlyTotals) ? stats.monthlyTotals.slice(0, 12) : [];
   const metrics = stats?.metrics ?? {};
 

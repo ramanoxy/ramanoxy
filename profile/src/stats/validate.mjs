@@ -1,3 +1,6 @@
+const USERNAME_RE = /^[a-zA-Z0-9-]+$/;
+const ALLOWED_URL_PROTOCOLS = new Set(['https:', 'http:', 'mailto:']);
+
 /**
  * Supported social platform keys for profile links.
  * @type {ReadonlySet<string>}
@@ -12,6 +15,7 @@ export const SUPPORTED_SOCIALS = Object.freeze(
  * @property {string} label
  * @property {string} handle
  * @property {string} url
+ * @property {boolean} enabled
  */
 
 /**
@@ -62,12 +66,33 @@ function validatePills(rawPills) {
   });
 }
 
+function validateUrl(rawUrl, context) {
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new Error(`Invalid URL at "${context}": expected a valid https:, http:, or mailto: URL`);
+  }
+  if (!ALLOWED_URL_PROTOCOLS.has(parsed.protocol)) {
+    throw new Error(
+      `Disallowed URL scheme "${parsed.protocol}" at "${context}": expected https:, http:, or mailto:`,
+    );
+  }
+  return rawUrl;
+}
+
 function validateSocials(rawSocials) {
   if (!Array.isArray(rawSocials) || rawSocials.length === 0) {
     throw new Error('Missing or invalid required field "socials": expected a non-empty array');
   }
 
-  return rawSocials.map((entry, index) => {
+  /** @type {Set<string>} */
+  const seenKeys = new Set();
+  /** @type {SocialLink[]} */
+  const enabledSocials = [];
+
+  for (let index = 0; index < rawSocials.length; index += 1) {
+    const entry = rawSocials[index];
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
       throw new Error(`Invalid entry at "socials[${index}]": expected an object`);
     }
@@ -82,14 +107,38 @@ function validateSocials(rawSocials) {
         `Unsupported social platform "${rawKey}" at "socials[${index}].key" (supported: ${[...SUPPORTED_SOCIALS].join(', ')})`,
       );
     }
+    if (seenKeys.has(key)) {
+      throw new Error(`Duplicate social key "${key}" at "socials[${index}].key"`);
+    }
+    seenKeys.add(key);
 
-    return {
-      key,
-      label: requireNonEmptyString(entry, 'label', `socials[${index}].label`),
-      handle: requireNonEmptyString(entry, 'handle', `socials[${index}].handle`),
-      url: requireNonEmptyString(entry, 'url', `socials[${index}].url`),
-    };
-  });
+    let enabled = true;
+    if (entry.enabled !== undefined) {
+      if (typeof entry.enabled !== 'boolean') {
+        throw new Error(`Invalid field "socials[${index}].enabled": expected a boolean`);
+      }
+      enabled = entry.enabled;
+    }
+
+    const label = requireNonEmptyString(entry, 'label', `socials[${index}].label`);
+    const handle = requireNonEmptyString(entry, 'handle', `socials[${index}].handle`);
+    const url = validateUrl(
+      requireNonEmptyString(entry, 'url', `socials[${index}].url`),
+      `socials[${index}].url`,
+    );
+
+    if (enabled) {
+      enabledSocials.push({ key, label, handle, url, enabled });
+    }
+  }
+
+  if (enabledSocials.length === 0) {
+    throw new Error(
+      'Missing or invalid required field "socials": expected at least one enabled social entry',
+    );
+  }
+
+  return enabledSocials;
 }
 
 /**
@@ -103,12 +152,20 @@ export function validateProfile(raw) {
   }
 
   const username = requireNonEmptyString(raw, 'username');
+  if (!USERNAME_RE.test(username)) {
+    throw new Error(
+      `Invalid field "username": "${username}" must match /^[a-zA-Z0-9-]+$/`,
+    );
+  }
   const name = requireNonEmptyString(raw, 'name');
   const role = requireNonEmptyString(raw, 'role');
   const tagline = requireNonEmptyString(raw, 'tagline');
   const status = requireNonEmptyString(raw, 'status');
   const location = optionalString(raw, 'location', '');
-  const heroUrl = optionalString(raw, 'heroUrl', `https://github.com/${username}`);
+  const heroUrl = validateUrl(
+    optionalString(raw, 'heroUrl', `https://github.com/${encodeURIComponent(username)}`),
+    'heroUrl',
+  );
   const pills = validatePills(raw.pills);
   const socials = validateSocials(raw.socials);
 

@@ -17,7 +17,7 @@ export function heroTile({ profile, heroArt }) {
   const status = String(profile?.status ?? '');
   const location = String(profile?.location ?? '');
   const pills = Array.isArray(profile?.pills) ? profile.pills : [];
-  const href = String(profile?.heroUrl ?? `https://github.com/${username}`);
+  const href = String(profile?.heroUrl ?? `https://github.com/${encodeURIComponent(username)}`);
 
   return {
     key: 'hero',
@@ -75,8 +75,7 @@ export function heroTile({ profile, heroArt }) {
         `<path d="M 12 20 L 12 12 L 20 12" fill="none" stroke="${theme.muted}" stroke-width="1"/>`,
         `<path d="M 12 ${H - 20} L 12 ${H - 12} L 20 ${H - 12}" fill="none" stroke="${theme.muted}" stroke-width="1"/>`,
         // Top editorial header
-        `<text x="32" y="33" class="f-mono" font-size="10" font-weight="700" letter-spacing="1.4" fill="${theme.muted}">01 // PROFILE</text>`,
-        `<text x="132" y="33" font-family="${FONT_STACKS.jp}" font-size="10" fill="${theme.muted}">プロフィール</text>`,
+        `<text x="32" y="33" class="f-mono" font-size="10" font-weight="700" letter-spacing="1.4" fill="${theme.muted}">01 // PROFILE<tspan font-family="${FONT_STACKS.jp}" font-weight="400"> · プロフィール</tspan></text>`,
         `<text x="504" y="33" text-anchor="end" class="f-mono" font-size="9.5" font-weight="500" letter-spacing="1" fill="${theme.muted}">GITHUB.COM/${esc(username.toUpperCase())}</text>`,
         `<line x1="32" y1="45" x2="504" y2="45" stroke="${theme.divider}" stroke-width="1"/>`,
         // Status pill

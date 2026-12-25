@@ -209,3 +209,27 @@ test('derives coding personality purely from daily/weekday rhythm', () => {
   );
   assert.equal(sprintMode.personality, 'Sprint Mode');
 });
+
+test('does not double-count 13th-month days from a 53-week rolling calendar into monthlyTotals', () => {
+  // make365Snapshot spans 2025-12-26..2026-12-25 (53 weeks touching both Dec 2025 and Dec 2026).
+  // Put heavy contributions in Dec 2025 (2025-12-26..2025-12-31) and distinct contributions in Dec 2026.
+  const snapshot = make365Snapshot((_i, date) => {
+    if (date.startsWith('2025-12-')) return 50; // 6 days * 50 = 300 in older 13th month
+    if (date >= '2026-12-01' && date <= '2026-12-05') return 2; // 5 days * 2 = 10 in Dec 2026
+    return 0;
+  });
+
+  const stats = derive(snapshot);
+
+  assert.equal(stats.monthlyTotals.length, 12);
+  assert.deepEqual(
+    stats.monthlyTotals.map((m) => m.label),
+    ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'],
+  );
+  assert.equal(stats.monthlyTotals[11].label, 'D');
+  assert.equal(
+    stats.monthlyTotals[11].count,
+    10,
+    'Dec 2025 days must not be double-counted into Dec 2026',
+  );
+});

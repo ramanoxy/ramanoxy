@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -76,24 +77,18 @@ test('renderReadme places every tile, includes monochrome views badge, omits tar
   assert.ok(output.includes('href="https://github.com/ramanoxy?a=1&amp;b=2"'));
   assert.ok(output.includes('alt="Alif &quot;ramanoxy&quot; &lt;dev&gt;"'));
 
-  // Monochrome komarev views badge (light & dark)
+  // Monochrome komarev views badge (light & dark) — strictly XML/HTML attribute escaped
   assert.ok(
     output.includes(
       `komarev.com/ghpvc/?username=${profile.username}&amp;label=PROFILE%20VIEWS&amp;color=111111&amp;labelColor=F7F6F2&amp;style=flat-square`,
-    ) ||
-      output.includes(
-        `komarev.com/ghpvc/?username=${profile.username}&label=PROFILE%20VIEWS&color=111111&labelColor=F7F6F2&style=flat-square`,
-      ),
-    'missing light monochrome views badge',
+    ),
+    'missing light monochrome views badge with escaped &amp;',
   );
   assert.ok(
     output.includes(
       `komarev.com/ghpvc/?username=${profile.username}&amp;label=PROFILE%20VIEWS&amp;color=F5F4F0&amp;labelColor=0F0F0F&amp;style=flat-square`,
-    ) ||
-      output.includes(
-        `komarev.com/ghpvc/?username=${profile.username}&label=PROFILE%20VIEWS&color=F5F4F0&labelColor=0F0F0F&style=flat-square`,
-      ),
-    'missing dark monochrome views badge',
+    ),
+    'missing dark monochrome views badge with escaped &amp;',
   );
   assert.ok(output.includes(`<a href="https://github.com/${profile.username}">`));
 
@@ -121,21 +116,35 @@ test('CLI falls back cleanly to stats.json snapshot when live fetch fails', () =
   const statsPath = path.join(DATA_DIR, 'stats.json');
   assert.ok(existsSync(statsPath), 'profile/data/stats.json must exist for fallback test');
 
-  const env = { ...process.env, GH_TOKEN: '', GITHUB_TOKEN: '' };
-  const result = spawnSync(process.execPath, [path.join(PROFILE_DIR, 'src', 'index.mjs')], {
-    cwd: PROFILE_DIR,
-    env,
-    encoding: 'utf8',
-  });
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), 'ramanoxy-profile-test-'));
+  const tmpOutDir = path.join(tmpDir, 'cards');
+  const tmpReadmePath = path.join(tmpDir, 'README.md');
 
-  assert.equal(result.status, 0, `expected exit 0, got ${result.status}; stderr=${result.stderr}`);
-  assert.ok(result.stderr.trim().length > 0, 'expected warning on stderr when live fetch fails');
-  assert.ok(existsSync(ROOT_README_PATH), 'root README.md should exist after fallback run');
-  assert.ok(existsSync(path.join(DIST_CARDS_DIR, 'hero-light.svg')), 'hero-light.svg should exist');
-  assert.ok(existsSync(path.join(DIST_CARDS_DIR, 'hero-dark.svg')), 'hero-dark.svg should exist');
+  try {
+    const env = {
+      ...process.env,
+      GH_TOKEN: '',
+      GITHUB_TOKEN: '',
+      PROFILE_OUT_DIR: tmpOutDir,
+      PROFILE_README_PATH: tmpReadmePath,
+    };
+    const result = spawnSync(process.execPath, [path.join(PROFILE_DIR, 'src', 'index.mjs')], {
+      cwd: PROFILE_DIR,
+      env,
+      encoding: 'utf8',
+    });
+
+    assert.equal(result.status, 0, `expected exit 0, got ${result.status}; stderr=${result.stderr}`);
+    assert.ok(result.stderr.trim().length > 0, 'expected warning on stderr when live fetch fails');
+    assert.ok(existsSync(tmpReadmePath), 'temp README.md should exist after fallback run');
+    assert.ok(existsSync(path.join(tmpOutDir, 'hero-light.svg')), 'hero-light.svg should exist');
+    assert.ok(existsSync(path.join(tmpOutDir, 'hero-dark.svg')), 'hero-dark.svg should exist');
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
 });
 
-test('generated dist/cards SVGs exist in light/dark pairs, are valid XML, and stay under SIZE_BUDGET', async () => {
+test('generated dist/cards SVGs exist in light/dark pairs, are valid XML, have no orphans, and stay under SIZE_BUDGET', async () => {
   const profile = validateProfile(
     JSON.parse(readFileSync(path.join(DATA_DIR, 'profile.json'), 'utf8')),
   );
@@ -148,25 +157,38 @@ test('generated dist/cards SVGs exist in light/dark pairs, are valid XML, and st
   const readme = readFileSync(ROOT_README_PATH, 'utf8');
   assert.ok(!readme.includes('target="_blank"'), 'root README.md must omit target="_blank"');
 
-  for (const tile of tiles) {
-    for (const mode of ['light', 'dark']) {
-      const filename = `${tile.key}-${mode}.svg`;
-      const svgPath = path.join(DIST_CARDS_DIR, filename);
-      assert.ok(existsSync(svgPath), `missing generated SVG: ${filename}`);
+  const expectedSvgs = tiles
+    .flatMap((tile) => [`${tile.key}-light.svg`, `${tile.key}-dark.svg`])
+    .sort();
+  const actualSvgs = readdirSync(DIST_CARDS_DIR)
+    .filter((entry) => entry.endsWith('.svg'))
+    .sort();
+  assert.deepEqual(
+    actualSvgs,
+    expectedSvgs,
+    'profile/dist/cards must contain the exact expected set of light/dark SVGs with no orphans',
+  );
 
-      const content = readFileSync(svgPath, 'utf8').trim();
-      const byteSize = Buffer.byteLength(content, 'utf8');
+  const unescapedAmpRe = /&(?!amp;|lt;|gt;|quot;|#39;|#\d+;|#x[0-9a-fA-F]+;)/;
 
-      assert.ok(content.startsWith('<svg'), `${filename} must start with <svg`);
-      assert.ok(content.endsWith('</svg>'), `${filename} must end with </svg>`);
-      assert.ok(
-        byteSize <= SIZE_BUDGET,
-        `${filename} (${byteSize} bytes) exceeds SIZE_BUDGET (${SIZE_BUDGET})`,
-      );
-      assert.ok(
-        readme.includes(`profile/dist/cards/${filename}`),
-        `root README.md must reference profile/dist/cards/${filename}`,
-      );
-    }
+  for (const filename of expectedSvgs) {
+    const svgPath = path.join(DIST_CARDS_DIR, filename);
+    assert.ok(existsSync(svgPath), `missing generated SVG: ${filename}`);
+
+    const rawContent = readFileSync(svgPath, 'utf8');
+    const content = rawContent.trim();
+    const rawByteSize = Buffer.byteLength(rawContent, 'utf8');
+
+    assert.ok(content.startsWith('<svg'), `${filename} must start with <svg`);
+    assert.ok(content.endsWith('</svg>'), `${filename} must end with </svg>`);
+    assert.ok(!unescapedAmpRe.test(rawContent), `${filename} contains an unescaped &`);
+    assert.ok(
+      rawByteSize < SIZE_BUDGET,
+      `${filename} (${rawByteSize} bytes) must be < SIZE_BUDGET (${SIZE_BUDGET})`,
+    );
+    assert.ok(
+      readme.includes(`profile/dist/cards/${filename}`),
+      `root README.md must reference profile/dist/cards/${filename}`,
+    );
   }
 });

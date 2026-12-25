@@ -2,6 +2,12 @@ import { esc } from '../render/svg.mjs';
 
 const W = 176;
 const H = 82;
+const MAX_HANDLE_LEN = 22;
+
+function truncateHandle(str, maxLen = MAX_HANDLE_LEN) {
+  const s = String(str);
+  return s.length > maxLen ? `${s.slice(0, maxLen - 1)}…` : s;
+}
 
 function renderSocialIcon(key, ink) {
   switch (String(key).toLowerCase()) {
@@ -83,7 +89,7 @@ export function socialTiles({ profile }) {
           `<text x="160" y="25" text-anchor="end" class="f-mono" font-size="12" font-weight="700" fill="${theme.muted}">↗</text>`,
           // Label & handle
           `<text x="16" y="52" class="f-display" font-size="14" font-weight="700" fill="${theme.ink}">${esc(label)}</text>`,
-          `<text x="16" y="69" class="f-mono" font-size="10" font-weight="500" fill="${theme.muted}">${esc(handle)}</text>`,
+          `<text x="16" y="69" class="f-mono" font-size="10" font-weight="500" fill="${theme.muted}">${esc(truncateHandle(handle))}</text>`,
         ].join('');
 
         return {

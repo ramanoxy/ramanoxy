@@ -26,6 +26,7 @@ export async function graphql(query, variables = {}, token, { fetchImpl = fetch 
   const resolvedToken = resolveToken(token);
   const response = await fetchImpl(GITHUB_GRAPHQL_ENDPOINT, {
     method: 'POST',
+    signal: AbortSignal.timeout(15000),
     headers: {
       'Content-Type': 'application/json',
       Accept: 'application/vnd.github+json',

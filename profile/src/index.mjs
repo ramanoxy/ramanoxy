@@ -98,7 +98,16 @@ export async function main(argv = process.argv.slice(2)) {
 
   const selectedTiles = only ? tiles.filter((tile) => tile.key.startsWith(only)) : tiles;
 
-  await mkdir(DIST_CARDS_DIR, { recursive: true });
+  const outDir =
+    process.env.PROFILE_OUT_DIR && process.env.PROFILE_OUT_DIR.trim() !== ''
+      ? path.resolve(process.env.PROFILE_OUT_DIR)
+      : DIST_CARDS_DIR;
+  const readmePath =
+    process.env.PROFILE_README_PATH && process.env.PROFILE_README_PATH.trim() !== ''
+      ? path.resolve(process.env.PROFILE_README_PATH)
+      : ROOT_README_PATH;
+
+  await mkdir(outDir, { recursive: true });
 
   /** @type {Set<string>} */
   const writtenFiles = new Set();
@@ -117,22 +126,23 @@ export async function main(argv = process.argv.slice(2)) {
         body: drawn.body ?? '',
       });
       const filename = `${tile.key}-${mode}.svg`;
-      await writeFile(path.join(DIST_CARDS_DIR, filename), `${svg}\n`, 'utf8');
+      await writeFile(path.join(outDir, filename), `${svg}\n`, 'utf8');
       writtenFiles.add(filename);
     }
   }
 
   if (!only) {
-    const existing = await readdir(DIST_CARDS_DIR);
+    const existing = await readdir(outDir);
     for (const entry of existing) {
       if (entry.endsWith('.svg') && !writtenFiles.has(entry)) {
-        await unlink(path.join(DIST_CARDS_DIR, entry));
+        await unlink(path.join(outDir, entry));
       }
     }
 
     const template = await readFile(TEMPLATE_PATH, 'utf8');
     const readme = renderReadme(template, tiles, profile);
-    await writeFile(ROOT_README_PATH, `${readme.trimEnd()}\n`, 'utf8');
+    await mkdir(path.dirname(readmePath), { recursive: true });
+    await writeFile(readmePath, `${readme.trimEnd()}\n`, 'utf8');
   }
 }
 

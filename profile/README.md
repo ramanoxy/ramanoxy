@@ -8,7 +8,7 @@ Edit [`profile/data/profile.json`](./data/profile.json) to customize profile cop
 
 - `username`, `name`, `role`, `tagline`, `status`, `location`, `heroUrl`
 - `pills`: array of short role/focus badges shown on the hero card
-- `socials`: ordered list of `{ key, label, handle, url }` entries rendered as social cards
+- `socials`: ordered list of `{ key, label, handle, url, enabled? }` entries rendered as social cards. Set `"enabled": false` to hide an unconfigured social card, and toggle `"enabled": true` after filling in your real handle and URL (at least one social must remain enabled).
 
 ## Usage
 

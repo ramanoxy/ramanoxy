@@ -30,7 +30,7 @@ function truncateLabel(str, maxLen = 13) {
  */
 export function languagesTile({ profile, stats }) {
   const username = String(profile?.username ?? '');
-  const href = `https://github.com/${username}?tab=repositories`;
+  const href = `https://github.com/${encodeURIComponent(username)}?tab=repositories`;
   const rawLanguages = Array.isArray(stats?.languages) ? stats.languages : [];
   const languages = rawLanguages
     .filter((entry) => entry && Number(entry.pct) > 0 && String(entry.name ?? '').trim() !== '')

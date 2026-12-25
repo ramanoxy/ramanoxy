@@ -11,7 +11,7 @@ const HEATMAP_WEEKS = 52;
  */
 export function activityTile({ profile, stats }) {
   const username = String(profile?.username ?? '');
-  const href = `https://github.com/${username}`;
+  const href = `https://github.com/${encodeURIComponent(username)}`;
 
   const longestStreak = Math.max(0, Number(stats?.longestStreak) || 0);
   const currentStreak = Math.max(0, Number(stats?.currentStreak) || 0);

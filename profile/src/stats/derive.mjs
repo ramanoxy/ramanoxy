@@ -69,12 +69,50 @@ function resolveWeekday(day) {
   return 0;
 }
 
-function resolveMonthIndex(dateStr) {
-  if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(dateStr)) {
-    return -1;
+function deriveMonthlyTotals(sortedDays) {
+  let latestYear = null;
+  let latestMonth = null;
+
+  for (let i = sortedDays.length - 1; i >= 0; i -= 1) {
+    const dateStr = sortedDays[i].date;
+    if (typeof dateStr === 'string' && /^\d{4}-\d{2}-\d{2}/.test(dateStr)) {
+      const year = Number.parseInt(dateStr.slice(0, 4), 10);
+      const month = Number.parseInt(dateStr.slice(5, 7), 10) - 1;
+      if (Number.isFinite(year) && month >= 0 && month <= 11) {
+        latestYear = year;
+        latestMonth = month;
+        break;
+      }
+    }
   }
-  const month = Number.parseInt(dateStr.slice(5, 7), 10) - 1;
-  return month >= 0 && month <= 11 ? month : -1;
+
+  if (latestYear === null || latestMonth === null) {
+    return MONTH_LABELS.map((label) => ({ label, count: 0 }));
+  }
+
+  const buckets = [];
+  const bucketByYearMonth = new Map();
+
+  for (let offset = 11; offset >= 0; offset -= 1) {
+    const totalMonths = latestYear * 12 + latestMonth - offset;
+    const year = Math.floor(totalMonths / 12);
+    const month = totalMonths - year * 12;
+    const key = `${String(year).padStart(4, '0')}-${String(month + 1).padStart(2, '0')}`;
+    const entry = { label: MONTH_LABELS[month], count: 0 };
+    buckets.push(entry);
+    bucketByYearMonth.set(key, entry);
+  }
+
+  for (const day of sortedDays) {
+    if (typeof day.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(day.date)) {
+      const bucket = bucketByYearMonth.get(day.date.slice(0, 7));
+      if (bucket) {
+        bucket.count += day.count;
+      }
+    }
+  }
+
+  return buckets;
 }
 
 function resolveSinceYear(snapshot) {
@@ -257,7 +295,7 @@ export function derive(snapshot) {
   const weeks = Array.isArray(contributions.weeks) ? contributions.weeks : [];
   const sortedDays = flattenDays(weeks);
 
-  const monthlyTotals = MONTH_LABELS.map((label) => ({ label, count: 0 }));
+  const monthlyTotals = deriveMonthlyTotals(sortedDays);
   const weekdayTotals = WEEKDAY_LABELS.map((label) => ({ label, count: 0 }));
 
   let activeDays = 0;
@@ -269,11 +307,6 @@ export function derive(snapshot) {
     }
     daysContributionSum += day.count;
     weekdayTotals[day.weekday].count += day.count;
-
-    const monthIdx = resolveMonthIndex(day.date);
-    if (monthIdx !== -1) {
-      monthlyTotals[monthIdx].count += day.count;
-    }
   }
 
   const totalDays = sortedDays.length;

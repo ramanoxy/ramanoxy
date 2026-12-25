@@ -81,3 +81,115 @@ test('rejects empty socials array', () => {
     (err) => err instanceof Error && /socials/i.test(err.message),
   );
 });
+
+test('filters out disabled socials and requires at least one enabled social', () => {
+  const mixed = {
+    ...VALID_BASE,
+    socials: [
+      {
+        key: 'github',
+        label: 'GitHub',
+        handle: '@ramanoxy',
+        url: 'https://github.com/ramanoxy',
+        enabled: true,
+      },
+      {
+        key: 'linkedin',
+        label: 'LinkedIn',
+        handle: 'in/ramanoxy',
+        url: 'https://linkedin.com/in/ramanoxy',
+        enabled: false,
+      },
+    ],
+  };
+
+  const profile = validateProfile(mixed);
+  assert.equal(profile.socials.length, 1);
+  assert.equal(profile.socials[0].key, 'github');
+
+  const allDisabled = {
+    ...VALID_BASE,
+    socials: [
+      {
+        key: 'github',
+        label: 'GitHub',
+        handle: '@ramanoxy',
+        url: 'https://github.com/ramanoxy',
+        enabled: false,
+      },
+    ],
+  };
+
+  assert.throws(
+    () => validateProfile(allDisabled),
+    (err) => err instanceof Error && /at least one enabled social/i.test(err.message),
+  );
+});
+
+test('rejects duplicate normalized social keys', () => {
+  const dup = {
+    ...VALID_BASE,
+    socials: [
+      {
+        key: 'github',
+        label: 'GitHub',
+        handle: '@ramanoxy',
+        url: 'https://github.com/ramanoxy',
+      },
+      {
+        key: 'GitHub',
+        label: 'GitHub Alt',
+        handle: '@ramanoxy2',
+        url: 'https://github.com/ramanoxy',
+      },
+    ],
+  };
+
+  assert.throws(
+    () => validateProfile(dup),
+    (err) => err instanceof Error && /duplicate social key "github"/i.test(err.message),
+  );
+});
+
+test('validates username format and allowed URL schemes', () => {
+  for (const badUsername of ['raman/oxy', 'user name', 'foo?bar']) {
+    assert.throws(
+      () => validateProfile({ ...VALID_BASE, username: badUsername }),
+      (err) => err instanceof Error && /username/i.test(err.message),
+    );
+  }
+
+  for (const badUrl of ['javascript:alert(1)', 'data:text/html,hi', 'ftp://example.com']) {
+    assert.throws(
+      () => validateProfile({ ...VALID_BASE, heroUrl: badUrl }),
+      (err) => err instanceof Error && /url scheme/i.test(err.message),
+    );
+    assert.throws(
+      () =>
+        validateProfile({
+          ...VALID_BASE,
+          socials: [
+            {
+              key: 'website',
+              label: 'Website',
+              handle: 'example.com',
+              url: badUrl,
+            },
+          ],
+        }),
+      (err) => err instanceof Error && /url scheme/i.test(err.message),
+    );
+  }
+
+  // Accepts https:, http:, and mailto:
+  const validSchemes = validateProfile({
+    ...VALID_BASE,
+    heroUrl: 'http://github.com/ramanoxy',
+    socials: [
+      { key: 'github', label: 'GitHub', handle: '@ramanoxy', url: 'https://github.com/ramanoxy' },
+      { key: 'website', label: 'Website', handle: 'example.com', url: 'http://example.com' },
+      { key: 'email', label: 'Email', handle: 'a@b.dev', url: 'mailto:a@b.dev' },
+    ],
+  });
+  assert.equal(validSchemes.socials.length, 3);
+});

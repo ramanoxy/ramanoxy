@@ -15,31 +15,36 @@
       "key": "github",
       "label": "GitHub",
       "handle": "@ramanoxy",
-      "url": "https://github.com/ramanoxy"
+      "url": "https://github.com/ramanoxy",
+      "enabled": true
     },
     {
       "key": "linkedin",
       "label": "LinkedIn",
       "handle": "in/ramanoxy",
-      "url": "https://linkedin.com/in/ramanoxy"
+      "url": "https://linkedin.com/in/ramanoxy",
+      "enabled": false
     },
     {
       "key": "website",
       "label": "Website",
       "handle": "ramanoxy.dev",
-      "url": "https://ramanoxy.dev"
+      "url": "https://ramanoxy.dev",
+      "enabled": false
     },
     {
       "key": "instagram",
       "label": "Instagram",
       "handle": "@ramanoxy",
-      "url": "https://instagram.com/ramanoxy"
+      "url": "https://instagram.com/ramanoxy",
+      "enabled": false
     },
     {
       "key": "email",
       "label": "Email",
       "handle": "alif@ramanoxy.dev",
-      "url": "mailto:alif@ramanoxy.dev"
+      "url": "mailto:alif@ramanoxy.dev",
+      "enabled": false
     }
   ]
 }
